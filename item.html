@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const slug = new URLSearchParams(location.search).get('slug');
+    let item = null;
+    let st = { options: {}, addOns: [], note: '', qty: 1 };
+
+    function initState() {
+      st = { options: {}, addOns: [], note: '', qty: 1 };
+      if (!item) return;
+      item.options.forEach((g) => { if (g.required && g.choices[0]) st.options[g.id] = g.choices[0].id; });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const items = RT.getItems();
+      item = items.find((i) => i.slug === slug) || Data.getItem(slug);
+
+      if (!item) {
+        document.getElementById('page').innerHTML =
+          '<div class="mx-auto max-w-3xl px-4 py-20">' + UI.emptyState({ icon: 'search', title: t('menu.notFound'), action: '<a href="cardapio.html" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('nav.menu') + '</a>' }) + '</div>';
+        return;
+      }
+      if (!st._init) { initState(); st._init = true; }
+
+      const unitPrice = RT.computeUnitPrice(item, st.options, st.addOns);
+      const tags = item.tags.map((tag) => '<span class="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-gray-700 dark:bg-gray-dark/90 dark:text-gray-200">' + t('tags.' + tag) + '</span>').join('');
+
+      const optionsHtml = item.options.map((group) => {
+        const choices = group.choices.map((c) => {
+          const checked = st.options[group.id] === c.id;
+          return '<button type="button" data-opt-group="' + group.id + '" data-opt-choice="' + c.id + '" class="rounded-lg border px-3 py-2 text-sm transition ' + (checked ? 'border-brand-500 bg-brand-50/50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300' : 'border-themed text-body') + '">' + t('menu.choices.' + c.id) + (c.priceDelta > 0 ? '<span class="block text-xs text-muted">+ ' + UI.fmt(c.priceDelta) + '</span>' : '') + '</button>';
+        }).join('');
+        return '<div class="mt-6"><div class="mb-2 flex items-center justify-between"><p class="text-sm font-semibold text-heading">' + t('menu.options.' + group.id) + '</p>' + (group.required ? '<span class="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">' + t('menu.required') + '</span>' : '') + '</div><div class="grid gap-2 sm:grid-cols-3">' + choices + '</div></div>';
+      }).join('');
+
+      const addOnsHtml = item.addOns.length ? '<div class="mt-6"><p class="mb-2 text-sm font-semibold text-heading">' + t('menu.addOnsTitle') + '</p><div class="space-y-2">' + item.addOns.map((a) => {
+        const checked = st.addOns.includes(a.id);
+        return '<label class="flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-sm transition ' + (checked ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-500/10' : 'border-themed') + '"><span class="flex items-center gap-2 text-body"><input type="checkbox" ' + (checked ? 'checked' : '') + ' data-addon="' + a.id + '" class="h-4 w-4 rounded accent-brand-500"/>' + t('menu.addons.' + a.id) + '</span><span class="text-xs font-medium text-muted">+ ' + UI.fmt(a.price) + '</span></label>';
+      }).join('') + '</div></div>' : '';
+
+      const related = Query.relatedItems(item, items, 3);
+      const relatedHtml = related.length ? '<section class="mt-14"><h2 class="mb-5 text-lg font-bold text-heading">' + t('menu.related') + '</h2><div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">' + related.map((r) => UI.menuItemCard(r)).join('') + '</div></section>' : '';
+
+      const addLabel = item.available ? t('menu.addForPrice', { price: UI.fmt(unitPrice * st.qty) }) : t('menu.unavailable');
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">' +
+        UI.breadcrumb([{ label: t('nav.home'), href: 'index.html' }, { label: t('nav.menu'), href: 'cardapio.html' }, { label: UI.itemName(item.slug) }]) +
+        '<div class="mt-6 grid gap-8 lg:grid-cols-2">' +
+        '<div class="relative overflow-hidden rounded-3xl bg-gray-100 dark:bg-gray-800"><img src="' + item.image + '" alt="' + UI.itemName(item.slug) + '" class="aspect-[4/3] w-full object-cover"/><div class="absolute left-4 top-4 flex gap-1.5">' + tags + '</div></div>' +
+        '<div><h1 class="text-title-sm font-bold text-heading">' + UI.itemName(item.slug) + '</h1>' +
+        '<div class="mt-2 flex items-center gap-4 text-sm text-muted"><span class="flex items-center gap-1 text-warning-500">' + icon('star', { size: 15, className: 'fill-current' }) + ' ' + item.rating.toFixed(1) + '</span><span class="flex items-center gap-1">' + icon('clock', { size: 15 }) + ' ' + item.prepMinutes + ' min</span></div>' +
+        '<p class="mt-4 text-sm text-body">' + t('menu.items.' + item.slug + '.desc') + '</p>' +
+        '<p class="mt-4 text-2xl font-bold text-heading">' + UI.fmt(item.price) + '</p>' +
+        optionsHtml + addOnsHtml +
+        '<div class="mt-6"><label for="note" class="mb-1.5 block text-sm font-semibold text-heading">' + t('menu.note') + '</label><textarea id="note" rows="2" placeholder="' + t('menu.notePlaceholder') + '" class="focus-ring w-full rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body placeholder:text-muted">' + st.note + '</textarea></div>' +
+        '<div class="mt-6 flex items-center gap-3" id="detail-qty-row">' + UI.quantityStepper(st.qty, 'data-detail-qty') +
+        '<button type="button" id="detail-add" ' + (item.available ? '' : 'disabled') + ' class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-50">' + icon('cart', { size: 18 }) + ' ' + addLabel + '</button></div>' +
+        '</div></div>' + relatedHtml + '</div>';
+    };
+
+    window.onPageClick = function (e) {
+      if (!item) return;
+      const opt = e.target.closest('[data-opt-choice]');
+      if (opt) { st.options[opt.getAttribute('data-opt-group')] = opt.getAttribute('data-opt-choice'); renderPage(); return; }
+      const qBtn = e.target.closest('#detail-qty-row [data-detail-qty] [data-qty-inc], #detail-qty-row [data-detail-qty] [data-qty-dec]');
+      if (qBtn) {
+        if (qBtn.hasAttribute('data-qty-inc')) st.qty += 1; else st.qty = Math.max(1, st.qty - 1);
+        renderPage(); return;
+      }
+      if (e.target.closest('#detail-add')) {
+        const noteEl = document.getElementById('note');
+        RT.addConfigured({ item, options: st.options, addOns: st.addOns, note: noteEl ? noteEl.value.trim() : '', qty: st.qty });
+        UI.notify(UI.t('menu.added', { name: UI.itemName(item.slug) }), 'success');
+        UIState.openCartDrawer();
+      }
+    };
+    window.onPageChange = function (e) {
+      if (!item) return;
+      const addon = e.target.closest('[data-addon]');
+      if (addon) {
+        const id = addon.getAttribute('data-addon');
+        if (st.addOns.includes(id)) st.addOns = st.addOns.filter((x) => x !== id); else st.addOns.push(id);
+        renderPage();
+      }
+    };
+    document.addEventListener('input', function (e) { if (e.target.id === 'note') st.note = e.target.value; });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

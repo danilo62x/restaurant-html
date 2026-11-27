@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const form = { name: '', email: '', subject: '', message: '' };
+    const errors = {};
+    const INFO = [{ icon: 'map-pin', key: 'address' }, { icon: 'phone', key: 'phone' }, { icon: 'mail', key: 'email' }, { icon: 'clock', key: 'hours' }];
+
+    function field(name, label, type, ta) {
+      const err = errors[name];
+      const base = 'w-full rounded-lg border bg-transparent px-3 text-sm text-body outline-none focus-ring ' + (err ? 'border-error-400' : 'border-themed focus:border-brand-300');
+      const input = ta
+        ? '<textarea id="c-' + name + '" rows="5" class="' + base + ' py-2">' + (form[name] || '') + '</textarea>'
+        : '<input id="c-' + name + '" type="' + (type || 'text') + '" value="' + (form[name] || '').replace(/"/g, '&quot;') + '" class="h-11 ' + base + '"/>';
+      return '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="c-' + name + '">' + label + '</label>' + input + (err ? '<p class="mt-1 text-xs text-error-500">' + err + '</p>' : '') + '</div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const info = INFO.map((i) => '<div class="surface-card flex gap-4 rounded-2xl border p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(i.icon, { size: 20 }) + '</span><div><p class="text-sm font-semibold text-heading">' + t('contact.info.' + i.key) + '</p><p class="mt-0.5 text-sm text-muted">' + t('contact.info.' + i.key + 'Value') + '</p></div></div>').join('');
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"><div class="mb-10 text-center"><h1 class="text-title-sm font-bold text-heading">' + t('contact.title') + '</h1><p class="mt-2 text-sm text-muted">' + t('contact.subtitle') + '</p></div>' +
+        '<div class="grid gap-8 lg:grid-cols-[1fr_360px]"><div class="surface-card rounded-2xl border p-6 sm:p-8"><div class="space-y-4">' +
+        '<div class="grid gap-4 sm:grid-cols-2">' + field('name', t('contact.form.name')) + field('email', t('contact.form.email'), 'email') + '</div>' +
+        field('subject', t('contact.form.subject')) + field('message', t('contact.form.message'), null, true) +
+        '<button type="button" id="contact-send" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('mail', { size: 16 }) + ' ' + t('contact.form.send') + '</button></div></div>' +
+        '<aside class="space-y-4">' + info + '</aside></div></div>';
+    };
+
+    window.onPageClick = function (e) {
+      if (e.target.closest('#contact-send')) {
+        const t = UI.t;
+        Object.keys(errors).forEach((k) => delete errors[k]);
+        if (!form.name.trim()) errors.name = t('contact.errors.name');
+        if (!/.+@.+\..+/.test(form.email)) errors.email = t('contact.errors.email');
+        if (form.message.trim().length < 10) errors.message = t('contact.errors.message');
+        if (Object.keys(errors).length) { renderPage(); return; }
+        UI.notify(t('contact.success'), 'success');
+        form.name = form.email = form.subject = form.message = '';
+        renderPage();
+      }
+    };
+    document.addEventListener('input', function (e) {
+      const id = e.target.id;
+      if (id && id.indexOf('c-') === 0) form[id.slice(2)] = e.target.value;
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

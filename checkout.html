@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const form = { name: '', phone: '', address: '', payment: 'pix' };
+    const errors = {};
+    const PAYMENTS = [{ id: 'pix', icon: 'zap' }, { id: 'card', icon: 'credit-card' }, { id: 'cash', icon: 'dollar' }];
+
+    function field(name, label, placeholder, type) {
+      const err = errors[name];
+      return '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="f-' + name + '">' + label + '</label>' +
+        '<input id="f-' + name + '" type="' + (type || 'text') + '" value="' + (form[name] || '').replace(/"/g, '&quot;') + '" placeholder="' + (placeholder || '') + '" class="h-11 w-full rounded-lg border bg-transparent px-3 text-sm text-body outline-none focus-ring ' + (err ? 'border-error-400' : 'border-themed focus:border-brand-300') + '"/>' +
+        (err ? '<p class="mt-1 text-xs text-error-500">' + err + '</p>' : '') + '</div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const cart = RT.getCart();
+      const items = cart.items;
+
+      if (items.length === 0) {
+        document.getElementById('page').innerHTML =
+          '<div class="mx-auto max-w-3xl px-4 py-20">' + UI.emptyState({ icon: 'cart', title: t('cart.empty'), description: t('cart.emptyDesc'), action: '<a href="cardapio.html" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('cart.browseMenu') + '</a>' }) + '</div>';
+        return;
+      }
+
+      const subtotal = RT.cartSubtotal(), discount = RT.cartDiscount(), deliveryFee = RT.cartDeliveryFee(), total = RT.cartTotal();
+      const payments = PAYMENTS.map((p) => {
+        const active = form.payment === p.id;
+        return '<button type="button" data-payment="' + p.id + '" class="flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition ' + (active ? 'border-brand-500 bg-brand-50/50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300' : 'border-themed text-body') + '">' + icon(p.icon, { size: 18 }) + ' ' + t('payment.' + p.id) + '</button>';
+      }).join('');
+
+      const reviewItems = items.map((it) => '<li class="flex justify-between gap-2"><span class="text-body">' + it.qty + '× ' + UI.itemName(it.nameKey) + '</span><span class="font-medium text-heading">' + UI.fmt(it.unitPrice * it.qty) + '</span></li>').join('');
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8"><h1 class="mb-6 text-title-sm font-bold text-heading">' + t('checkout.title') + '</h1>' +
+        '<div class="grid gap-6 lg:grid-cols-[1fr_360px]"><div class="space-y-6">' +
+        '<section class="surface-card rounded-2xl border p-6"><h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-heading">' + icon('user', { size: 20 }) + ' ' + t('checkout.contactInfo') + '</h2>' +
+        '<div class="grid gap-4 sm:grid-cols-2">' + field('name', t('checkout.name'), t('checkout.namePlaceholder')) + field('phone', t('checkout.phone'), '(11) 90000-0000') + '</div>' +
+        (cart.orderType === 'delivery' ? '<div class="mt-4">' + field('address', t('checkout.address'), t('checkout.addressPlaceholder')) + '</div>' : '') +
+        '<p class="mt-3 flex items-center gap-2 text-xs text-muted">' + icon(cart.orderType === 'delivery' ? 'bike' : 'shopping-bag', { size: 14 }) + ' ' + (cart.orderType === 'delivery' ? t('checkout.deliveryNote') : t('checkout.pickupNote')) + '</p></section>' +
+        '<section class="surface-card rounded-2xl border p-6"><h2 class="mb-4 flex items-center gap-2 text-lg font-semibold text-heading">' + icon('credit-card', { size: 20 }) + ' ' + t('checkout.payment') + '</h2><div class="grid gap-3 sm:grid-cols-3">' + payments + '</div><p class="mt-3 text-xs text-muted">' + t('checkout.paymentMock') + '</p></section>' +
+        '</div>' +
+        '<aside class="surface-card h-fit rounded-2xl border p-6"><h2 class="text-lg font-semibold text-heading">' + t('checkout.review') + '</h2>' +
+        '<ul class="mt-4 space-y-2 text-sm">' + reviewItems + '</ul>' +
+        '<dl class="mt-4 space-y-2 border-t border-themed pt-4 text-sm"><div class="flex justify-between"><dt class="text-muted">' + t('cart.subtotal') + '</dt><dd class="text-heading">' + UI.fmt(subtotal) + '</dd></div>' +
+        (discount > 0 ? '<div class="flex justify-between text-success-600"><dt>' + t('cart.discount') + '</dt><dd>- ' + UI.fmt(discount) + '</dd></div>' : '') +
+        '<div class="flex justify-between"><dt class="text-muted">' + t('cart.deliveryFee') + '</dt><dd class="text-heading">' + (deliveryFee === 0 ? t('cart.free') : UI.fmt(deliveryFee)) + '</dd></div></dl>' +
+        '<div class="mt-4 flex items-center justify-between border-t border-themed pt-4"><span class="font-semibold text-heading">' + t('cart.total') + '</span><span class="text-xl font-bold text-heading">' + UI.fmt(total) + '</span></div>' +
+        '<button type="button" id="confirm-order" class="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-500 text-sm font-semibold text-white transition hover:bg-brand-600">' + icon('check-circle', { size: 18 }) + ' ' + t('checkout.confirm') + '</button></aside>' +
+        '</div></div>';
+    };
+
+    function validate() {
+      const t = UI.t, cart = RT.getCart();
+      Object.keys(errors).forEach((k) => delete errors[k]);
+      if (!form.name.trim()) errors.name = t('checkout.errors.name');
+      if (!form.phone.trim()) errors.phone = t('checkout.errors.phone');
+      if (cart.orderType === 'delivery' && !form.address.trim()) errors.address = t('checkout.errors.address');
+      return Object.keys(errors).length === 0;
+    }
+
+    window.onPageClick = function (e) {
+      const pay = e.target.closest('[data-payment]');
+      if (pay) { form.payment = pay.getAttribute('data-payment'); renderPage(); return; }
+      if (e.target.closest('#confirm-order')) {
+        if (!validate()) { renderPage(); return; }
+        const cart = RT.getCart();
+        const order = RT.placeOrder({
+          customer: form.name, phone: form.phone,
+          address: cart.orderType === 'delivery' ? form.address : undefined,
+          type: cart.orderType, lines: cart.items,
+          subtotal: RT.cartSubtotal(), deliveryFee: RT.cartDeliveryFee(), discount: RT.cartDiscount(), total: RT.cartTotal(),
+          paymentMethod: form.payment,
+        });
+        RT.clearCart();
+        UI.notify(UI.t('checkout.placed'), 'success');
+        location.href = 'pedido.html?code=' + order.code;
+      }
+    };
+    document.addEventListener('input', function (e) {
+      const id = e.target.id;
+      if (id && id.indexOf('f-') === 0) form[id.slice(2)] = e.target.value;
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

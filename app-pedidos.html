@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let typeFilter = 'all';
+    const COLUMNS = ['received', 'preparing', 'ready', 'on_the_way', 'delivered'];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const orders = RT.getOrders();
+      const filtered = typeFilter === 'all' ? orders : orders.filter((o) => o.type === typeFilter);
+      const grouped = Query.ordersByStatus(filtered);
+
+      const filters = ['all', 'delivery', 'pickup'].map((f) =>
+        '<button type="button" data-type-filter="' + f + '" class="rounded-md px-3 py-1.5 text-sm font-medium transition ' + (typeFilter === f ? 'bg-brand-500 text-white' : 'text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' + (f === 'all' ? t('kds.allTypes') : t('orderType.' + f)) + '</button>'
+      ).join('');
+
+      const cols = COLUMNS.map((status) => {
+        const list = grouped[status] || [];
+        const meta = Data.STATUS_META[status];
+        const cards = list.map((o) => UI.orderCard(o)).join('');
+        const empty = '<div class="flex flex-1 items-center justify-center rounded-xl border border-dashed border-themed py-8 text-xs text-muted">' + t('kds.emptyColumn') + '</div>';
+        return '<div class="flex w-80 shrink-0 flex-col rounded-2xl border border-themed bg-card-bg surface-card p-3">' +
+          '<div class="mb-3 flex items-center justify-between"><div class="flex items-center gap-2"><span class="flex h-7 w-7 items-center justify-center rounded-lg" style="background-color:' + meta.color + '1a;color:' + meta.color + '">' + icon(meta.icon, { size: 15 }) + '</span><span class="text-sm font-semibold text-heading">' + t('orderStatus.' + status) + '</span></div>' +
+          '<span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-muted dark:bg-gray-800">' + list.length + '</span></div>' +
+          '<div class="flex flex-1 flex-col gap-3 overflow-y-auto no-scrollbar" style="min-height:80px">' + (cards || empty) + '</div></div>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('kds.title'),
+          subtitle: t('kds.subtitle'),
+          action: '<div class="flex gap-1 rounded-lg border border-themed p-1">' + filters + '</div>',
+        }) +
+        '<div class="flex gap-4 overflow-x-auto pb-4">' + cols + '</div>';
+    };
+
+    window.onPageClick = function (e) {
+      const f = e.target.closest('[data-type-filter]');
+      if (f) { typeFilter = f.getAttribute('data-type-filter'); renderPage(); }
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

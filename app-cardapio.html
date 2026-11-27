@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let editing = null;            // item being edited, or null for create
+    const formState = { name: '', category: 'principais', price: 0, available: true };
+    const formErrors = {};
+
+    function buildTable() {
+      const t = UI.t;
+      UI.dataTable({
+        id: 'menu-table',
+        pageSize: 8,
+        searchKeys: ['slug'],
+        rows: RT.getItems().map((i) => ({ ...i, _name: UI.itemName(i.slug) })),
+        columns: [
+          { key: 'slug', header: t('manage.columns.name'), render: (r) => '<div class="flex items-center gap-3"><img src="' + r.image + '" alt="" class="h-10 w-10 rounded-lg object-cover"/><span class="font-medium text-heading">' + UI.itemName(r.slug) + '</span></div>' },
+          { key: 'category', header: t('manage.columns.category'), render: (r) => '<span class="text-muted">' + t('categories.' + r.category) + '</span>' },
+          { key: 'price', header: t('manage.columns.price'), render: (r) => '<span class="font-medium text-heading">' + UI.fmt(r.price) + '</span>' },
+          { key: 'available', header: t('manage.columns.status'), render: (r) => UI.badge(r.available ? t('manage.available') : t('manage.unavailable'), r.available ? 'success' : 'gray', true) },
+          { key: 'actions', header: t('manage.columns.actions'), sortable: false, render: (r) =>
+            '<div class="flex items-center gap-1">' + UI.switchToggle(r.available, 'data-toggle-available="' + r.id + '"') +
+            '<button type="button" data-edit-item="' + r.id + '" class="ml-2 flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-gray-100 hover:text-brand-600 dark:hover:bg-gray-800" aria-label="' + t('common.edit') + '">' + UI.icon('edit', { size: 16 }) + '</button>' +
+            '<button type="button" data-remove-item="' + r.id + '" class="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-error-50 hover:text-error-500 dark:hover:bg-error-500/10" aria-label="' + t('common.delete') + '">' + UI.icon('trash', { size: 16 }) + '</button></div>',
+          },
+        ],
+      });
+    }
+
+    function modalBody() {
+      const t = UI.t;
+      const cats = Data.CATEGORIES.map((c) => '<option value="' + c.id + '" ' + (formState.category === c.id ? 'selected' : '') + '>' + t('categories.' + c.id) + '</option>').join('');
+      return '<div class="space-y-4">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="m-name">' + t('manage.columns.name') + '</label><input id="m-name" value="' + (formState.name || '').replace(/"/g, '&quot;') + '" placeholder="' + t('manage.namePlaceholder') + '" class="h-11 w-full rounded-lg border bg-transparent px-3 text-sm text-body outline-none focus-ring ' + (formErrors.name ? 'border-error-400' : 'border-themed focus:border-brand-300') + '"/>' + (formErrors.name ? '<p class="mt-1 text-xs text-error-500">' + formErrors.name + '</p>' : '') + '</div>' +
+        '<div class="grid grid-cols-2 gap-4"><div><label class="mb-1.5 block text-sm font-medium text-heading" for="m-category">' + t('manage.columns.category') + '</label><select id="m-category" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring">' + cats + '</select></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="m-price">' + t('manage.columns.price') + '</label><input id="m-price" type="number" min="0" step="0.5" value="' + formState.price + '" class="h-11 w-full rounded-lg border bg-transparent px-3 text-sm text-body outline-none focus-ring ' + (formErrors.price ? 'border-error-400' : 'border-themed focus:border-brand-300') + '"/>' + (formErrors.price ? '<p class="mt-1 text-xs text-error-500">' + formErrors.price + '</p>' : '') + '</div></div>' +
+        '<div class="flex items-center justify-between rounded-lg border border-themed px-3 py-2.5"><span class="text-sm text-body">' + t('manage.availableToggle') + '</span>' + UI.switchToggle(formState.available, 'id="m-available"') + '</div>' +
+        '<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" id="m-submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + (editing ? t('common.save') : t('manage.create')) + '</button></div></div>';
+    }
+
+    function openItemEditor(item) {
+      editing = item || null;
+      Object.keys(formErrors).forEach((k) => delete formErrors[k]);
+      if (item) {
+        formState.name = UI.itemName(item.slug);
+        formState.category = item.category;
+        formState.price = item.price;
+        formState.available = item.available;
+      } else {
+        formState.name = '';
+        formState.category = 'principais';
+        formState.price = 0;
+        formState.available = true;
+      }
+      refreshModal();
+      UI.openModal('manage-modal');
+    }
+
+    function refreshModal() {
+      const m = document.getElementById('manage-modal');
+      if (!m) return;
+      m.querySelector('[data-modal-title]').textContent = editing ? UI.t('manage.editTitle') : UI.t('manage.newTitle');
+      m.querySelector('[data-modal-body]').innerHTML = modalBody();
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      buildTable();
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('manage.title'),
+          subtitle: t('manage.subtitle'),
+          action: '<button type="button" id="new-item" class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + UI.icon('plus', { size: 16 }) + ' ' + t('manage.new') + '</button>',
+        }) +
+        '<div id="menu-table" data-table></div>' +
+        UI.modal('manage-modal', {});
+      UI.renderTable('menu-table');
+      refreshModal();
+    };
+
+    window.onPageClick = function (e) {
+      if (e.target.closest('#new-item')) { openItemEditor(null); return; }
+      const edit = e.target.closest('[data-edit-item]');
+      if (edit) { openItemEditor(RT.getItems().find((i) => i.id === Number(edit.getAttribute('data-edit-item')))); return; }
+      const rem = e.target.closest('[data-remove-item]');
+      if (rem) { RT.removeItem(Number(rem.getAttribute('data-remove-item'))); UI.notify(UI.t('manage.removed'), 'success'); renderPage(); return; }
+      const tog = e.target.closest('[data-toggle-available]');
+      if (tog) { RT.toggleAvailable(Number(tog.getAttribute('data-toggle-available'))); renderPage(); return; }
+      const mAvail = e.target.closest('#m-available');
+      if (mAvail) { formState.available = !formState.available; refreshModal(); return; }
+      if (e.target.closest('#m-submit')) {
+        const t = UI.t;
+        Object.keys(formErrors).forEach((k) => delete formErrors[k]);
+        if (!formState.name.trim()) formErrors.name = t('manage.errors.name');
+        if (!(Number(formState.price) >= 0) || formState.price === '') formErrors.price = t('manage.errors.price');
+        if (Object.keys(formErrors).length) { refreshModal(); return; }
+        if (editing) {
+          RT.updateItem(editing.id, { category: formState.category, price: Number(formState.price), available: formState.available });
+          UI.notify(t('manage.updated'), 'success');
+        } else {
+          RT.addItem({
+            slug: formState.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''),
+            category: formState.category, price: Number(formState.price), tags: [], available: formState.available,
+          });
+          UI.notify(t('manage.created'), 'success');
+        }
+        UI.closeModal('manage-modal');
+        renderPage();
+      }
+    };
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'm-name') formState.name = e.target.value;
+      if (e.target.id === 'm-price') formState.price = e.target.value;
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'm-category') formState.category = e.target.value;
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

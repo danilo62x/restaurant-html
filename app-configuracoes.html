@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeTab = 0;
+    const profile = { name: '', email: '', role: '' };
+    const notif = { newOrders: true, ready: true, daily: false, marketing: false };
+
+    function inputField(id, label, value, type) {
+      return '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + (value || '').toString().replace(/"/g, '&quot;') + '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring"/></div>';
+    }
+
+    function profileTab() {
+      const t = UI.t, user = Auth.getUser();
+      return '<div class="max-w-xl space-y-4"><div class="flex items-center gap-4">' + UI.avatar((user && user.name) || '?', 'lg') +
+        '<button type="button" class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('settings.profile.changePhoto') + '</button></div>' +
+        '<div class="grid gap-4 sm:grid-cols-2">' + inputField('p-name', t('settings.profile.name'), profile.name) + inputField('p-email', t('settings.profile.email'), profile.email, 'email') + '</div>' +
+        inputField('p-role', t('settings.profile.role'), profile.role) +
+        '<button type="button" id="save-profile" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('settings.profile.save') + '</button></div>';
+    }
+    function restaurantTab() {
+      const t = UI.t;
+      return '<div class="max-w-xl space-y-4"><div class="grid gap-4 sm:grid-cols-2">' + inputField('r-name', t('settings.restaurant.name'), 'Cantina Bella') + inputField('r-phone', t('settings.restaurant.phone'), '(11) 4002-8922') + '</div>' +
+        inputField('r-address', t('settings.restaurant.address'), 'Av. Paulista, 1000 — São Paulo, SP') +
+        '<div class="grid gap-4 sm:grid-cols-3">' + inputField('r-fee', t('settings.restaurant.fee'), '9.9', 'number') + inputField('r-min', t('settings.restaurant.minOrder'), '30', 'number') + inputField('r-radius', t('settings.restaurant.radius'), '8', 'number') + '</div>' +
+        '<button type="button" id="save-restaurant" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>';
+    }
+    function notifRow(k) {
+      const t = UI.t;
+      return '<div class="flex items-center justify-between border-b border-themed py-4 last:border-0"><div><p class="text-sm font-medium text-heading">' + t('settings.notifications.' + k) + '</p><p class="text-xs text-muted">' + t('settings.notifications.' + k + 'Desc') + '</p></div>' + UI.switchToggle(notif[k], 'data-notif="' + k + '"') + '</div>';
+    }
+    function notifTab() {
+      const t = UI.t;
+      return '<div class="max-w-xl">' + ['newOrders', 'ready', 'daily', 'marketing'].map(notifRow).join('') +
+        '<button type="button" id="save-notif" class="mt-5 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>';
+    }
+
+    function tabsConfig() {
+      const t = UI.t;
+      return [
+        { label: t('settings.tabs.profile'), icon: 'user', content: profileTab() },
+        { label: t('settings.tabs.restaurant'), icon: 'utensils', content: restaurantTab() },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notifTab() },
+      ];
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, user = Auth.getUser();
+      profile.name = profile.name || (user && user.name) || '';
+      profile.email = profile.email || (user && user.email) || '';
+      profile.role = profile.role || (user && user.role) || '';
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle') }) +
+        '<div class="surface-card rounded-2xl border p-6">' + UI.tabs(tabsConfig(), activeTab) + '</div>';
+    };
+
+    // Tab switching (delegated by layout.js)
+    window.onTabChange = function (index, wrap) {
+      activeTab = index;
+      renderPage();
+    };
+
+    window.onPageClick = function (e) {
+      const t = UI.t;
+      const notifBtn = e.target.closest('[data-notif]');
+      if (notifBtn) { const k = notifBtn.getAttribute('data-notif'); notif[k] = !notif[k]; renderPage(); return; }
+      if (e.target.closest('#save-profile')) {
+        Auth.updateProfile({ name: profile.name, email: profile.email, role: profile.role });
+        UI.notify(t('settings.profile.saved'), 'success');
+        Layout.updateTopbar(); return;
+      }
+      if (e.target.closest('#save-restaurant')) { UI.notify(t('settings.restaurant.saved'), 'success'); return; }
+      if (e.target.closest('#save-notif')) { UI.notify(t('settings.notifications.saved'), 'success'); return; }
+    };
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'p-name') profile.name = e.target.value;
+      if (e.target.id === 'p-email') profile.email = e.target.value;
+      if (e.target.id === 'p-role') profile.role = e.target.value;
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

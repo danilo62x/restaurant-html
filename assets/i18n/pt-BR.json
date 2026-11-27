@@ -1,0 +1,528 @@
+{
+  "brand": "Cantina Bella",
+  "common": {
+    "search": "Buscar",
+    "noResults": "Nenhum resultado encontrado",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Remover",
+    "edit": "Editar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "loading": "Carregando...",
+    "theme": "Tema",
+    "language": "Idioma",
+    "back": "Voltar",
+    "viewAll": "Ver tudo",
+    "cart": "Carrinho"
+  },
+  "nav": {
+    "home": "Início",
+    "menu": "Cardápio",
+    "cart": "Carrinho",
+    "about": "Sobre",
+    "contact": "Contato",
+    "login": "Entrar"
+  },
+  "categories": {
+    "entradas": "Entradas",
+    "principais": "Pratos principais",
+    "massas": "Massas",
+    "pizzas": "Pizzas",
+    "bebidas": "Bebidas",
+    "sobremesas": "Sobremesas"
+  },
+  "tags": {
+    "veg": "Vegetariano",
+    "picante": "Picante",
+    "novo": "Novo"
+  },
+  "home": {
+    "hero": {
+      "badge": "Entrega rápida na sua região",
+      "title": "Comida de verdade, entregue quentinha na sua porta",
+      "subtitle": "Pratos preparados na hora com ingredientes frescos. Peça pelo cardápio digital e acompanhe seu pedido em tempo real.",
+      "ctaPrimary": "Ver cardápio",
+      "ctaSecondary": "Pedir agora",
+      "fastDelivery": "Entrega em até 45 min",
+      "rated": "Avaliação 4,9 / 5",
+      "ordersDelivered": "Pedidos entregues"
+    },
+    "categories": {
+      "title": "Explore o cardápio",
+      "subtitle": "Da entrada à sobremesa, tem opção para todo mundo."
+    },
+    "popular": {
+      "title": "Mais pedidos",
+      "subtitle": "Os favoritos da casa, do jeito que você ama."
+    },
+    "info": {
+      "hoursTitle": "Horário",
+      "hoursWeek": "Seg a Sex: 11h às 23h",
+      "hoursWeekend": "Sáb e Dom: 11h às 00h",
+      "addressTitle": "Endereço",
+      "address": "Av. Paulista, 1000",
+      "addressCity": "Bela Vista — São Paulo, SP",
+      "contactTitle": "Contato",
+      "phone": "(11) 4002-8922",
+      "email": "contato@cantinabella.com"
+    },
+    "testimonials": {
+      "title": "O que dizem nossos clientes",
+      "t1": {
+        "text": "Melhor pizza que já pedi por delivery. Chegou quente e no tempo combinado!",
+        "name": "Marina S."
+      },
+      "t2": {
+        "text": "O acompanhamento do pedido em tempo real é demais. Recomendo muito.",
+        "name": "Carlos L."
+      },
+      "t3": {
+        "text": "Massas maravilhosas e atendimento impecável. Virei cliente fiel.",
+        "name": "Ana P."
+      }
+    },
+    "cta": {
+      "title": "Está com fome?",
+      "subtitle": "Monte seu pedido em minutos e receba onde você estiver.",
+      "button": "Fazer pedido"
+    }
+  },
+  "footer": {
+    "tagline": "Sabor de cantina italiana com a praticidade do delivery moderno.",
+    "menu": "Cardápio",
+    "hours": "Horário",
+    "weekdays": "Seg a Sex",
+    "weekend": "Sáb e Dom",
+    "openNow": "Aberto agora",
+    "contact": "Contato",
+    "address": "Av. Paulista, 1000 — SP",
+    "rights": "Todos os direitos reservados.",
+    "madeWith": "Feito com carinho e ingredientes frescos."
+  },
+  "menu": {
+    "title": "Nosso cardápio",
+    "subtitle": "Escolha seus pratos favoritos e adicione ao carrinho.",
+    "searchPlaceholder": "Buscar prato...",
+    "allCategories": "Todos",
+    "maxPrice": "Até",
+    "add": "Adicionar",
+    "choose": "Escolher",
+    "from": "A partir de",
+    "added": "{{name}} adicionado ao carrinho",
+    "unavailable": "Indisponível",
+    "required": "Obrigatório",
+    "addOnsTitle": "Adicionais",
+    "note": "Observação",
+    "notePlaceholder": "Ex.: sem cebola, ponto da carne...",
+    "addForPrice": "Adicionar • {{price}}",
+    "related": "Você também pode gostar",
+    "notFound": "Prato não encontrado",
+    "noResults": "Nenhum prato encontrado",
+    "noResultsDesc": "Tente ajustar a busca ou os filtros.",
+    "options": {
+      "size": "Tamanho",
+      "pizzaSize": "Tamanho da pizza",
+      "point": "Ponto da massa",
+      "meatPoint": "Ponto da carne",
+      "ice": "Gelo"
+    },
+    "choices": {
+      "p": "Pequeno",
+      "m": "Médio",
+      "g": "Grande",
+      "broto": "Broto",
+      "media": "Média",
+      "grande": "Grande",
+      "normal": "Normal",
+      "aldente": "Al dente",
+      "malpassado": "Mal passado",
+      "aoponto": "Ao ponto",
+      "bempassado": "Bem passado",
+      "comgelo": "Com gelo",
+      "semgelo": "Sem gelo"
+    },
+    "addons": {
+      "bacon": "Bacon extra",
+      "cheese": "Queijo extra",
+      "egg": "Ovo",
+      "catupiry": "Catupiry",
+      "borda": "Borda recheada",
+      "farofa": "Farofa",
+      "scoop": "Bola de sorvete",
+      "calda": "Calda extra"
+    },
+    "items": {
+      "bruschetta-tomate": {
+        "name": "Bruschetta de tomate",
+        "desc": "Pão italiano tostado com tomate, manjericão e azeite."
+      },
+      "bolinho-bacalhau": {
+        "name": "Bolinho de bacalhau",
+        "desc": "Porção com 6 unidades crocantes, servidas com limão."
+      },
+      "carpaccio-carne": {
+        "name": "Carpaccio de carne",
+        "desc": "Finas fatias de filé com molho de mostarda e parmesão."
+      },
+      "tabua-frios": {
+        "name": "Tábua de frios",
+        "desc": "Seleção de queijos, embutidos e pães artesanais."
+      },
+      "dadinho-tapioca": {
+        "name": "Dadinho de tapioca",
+        "desc": "Cubos crocantes de tapioca com geleia de pimenta."
+      },
+      "file-mignon-grelhado": {
+        "name": "Filé mignon grelhado",
+        "desc": "Filé alto grelhado com arroz, fritas e legumes."
+      },
+      "salmao-grelhado": {
+        "name": "Salmão grelhado",
+        "desc": "Posta de salmão com purê de batata-doce e aspargos."
+      },
+      "frango-parmegiana": {
+        "name": "Frango à parmegiana",
+        "desc": "Filé empanado com molho de tomate, queijo e arroz."
+      },
+      "picanha-fatiada": {
+        "name": "Picanha fatiada",
+        "desc": "Picanha na brasa com farofa, vinagrete e fritas."
+      },
+      "risoto-cogumelos": {
+        "name": "Risoto de cogumelos",
+        "desc": "Arroz arbóreo cremoso com mix de cogumelos frescos."
+      },
+      "spaghetti-carbonara": {
+        "name": "Spaghetti à carbonara",
+        "desc": "Massa com guanciale, ovos, parmesão e pimenta."
+      },
+      "lasanha-bolonhesa": {
+        "name": "Lasanha à bolonhesa",
+        "desc": "Camadas de massa, ragu de carne e molho branco."
+      },
+      "fettuccine-alfredo": {
+        "name": "Fettuccine Alfredo",
+        "desc": "Massa fresca ao molho cremoso de parmesão."
+      },
+      "nhoque-quatro-queijos": {
+        "name": "Nhoque quatro queijos",
+        "desc": "Nhoque de batata ao molho de quatro queijos."
+      },
+      "pizza-margherita": {
+        "name": "Pizza Margherita",
+        "desc": "Molho de tomate, muçarela, manjericão e azeite."
+      },
+      "pizza-calabresa": {
+        "name": "Pizza Calabresa",
+        "desc": "Calabresa fatiada, cebola e muçarela."
+      },
+      "pizza-quatro-queijos": {
+        "name": "Pizza Quatro Queijos",
+        "desc": "Muçarela, provolone, parmesão e gorgonzola."
+      },
+      "pizza-portuguesa": {
+        "name": "Pizza Portuguesa",
+        "desc": "Presunto, ovo, cebola, ervilha e muçarela."
+      },
+      "suco-laranja": {
+        "name": "Suco de laranja",
+        "desc": "Suco natural feito na hora."
+      },
+      "refrigerante-lata": {
+        "name": "Refrigerante lata",
+        "desc": "Lata 350ml gelada."
+      },
+      "agua-mineral": {
+        "name": "Água mineral",
+        "desc": "Garrafa 500ml, com ou sem gás."
+      },
+      "caipirinha": {
+        "name": "Caipirinha",
+        "desc": "Cachaça, limão e açúcar. Clássica e refrescante."
+      },
+      "petit-gateau": {
+        "name": "Petit gâteau",
+        "desc": "Bolinho quente de chocolate com centro cremoso."
+      },
+      "cheesecake-frutas": {
+        "name": "Cheesecake de frutas",
+        "desc": "Fatia cremosa com calda de frutas vermelhas."
+      }
+    }
+  },
+  "orderType": {
+    "delivery": "Entrega",
+    "pickup": "Retirada"
+  },
+  "payment": {
+    "pix": "Pix",
+    "card": "Cartão",
+    "cash": "Dinheiro"
+  },
+  "cart": {
+    "title": "Seu carrinho",
+    "drawerTitle": "Carrinho",
+    "empty": "Seu carrinho está vazio",
+    "emptyDesc": "Adicione pratos do cardápio para começar seu pedido.",
+    "browseMenu": "Ver cardápio",
+    "summary": "Resumo do pedido",
+    "subtotal": "Subtotal",
+    "discount": "Desconto",
+    "deliveryFee": "Taxa de entrega",
+    "free": "Grátis",
+    "total": "Total",
+    "viewCart": "Ver carrinho",
+    "checkout": "Finalizar pedido",
+    "couponPlaceholder": "Cupom de desconto",
+    "apply": "Aplicar",
+    "couponHint": "Cupons demo: RESTA10, DELIVERY20",
+    "couponApplied": "Cupom aplicado!",
+    "couponInvalid": "Cupom inválido"
+  },
+  "checkout": {
+    "title": "Finalizar pedido",
+    "contactInfo": "Seus dados",
+    "name": "Nome completo",
+    "namePlaceholder": "Como podemos te chamar?",
+    "phone": "Telefone",
+    "address": "Endereço de entrega",
+    "addressPlaceholder": "Rua, número, bairro, complemento",
+    "deliveryNote": "Entregamos em até 45 minutos.",
+    "pickupNote": "Retire no balcão em cerca de 25 minutos.",
+    "payment": "Forma de pagamento",
+    "paymentMock": "Pagamento simulado — nenhum valor será cobrado.",
+    "review": "Revisão do pedido",
+    "confirm": "Confirmar pedido",
+    "placed": "Pedido confirmado! Acompanhe abaixo.",
+    "errors": {
+      "name": "Informe seu nome",
+      "phone": "Informe seu telefone",
+      "address": "Informe o endereço de entrega"
+    }
+  },
+  "track": {
+    "title": "Acompanhar pedido",
+    "orderCode": "Código do pedido",
+    "eta": "Estimativa: {{min}} min",
+    "statusTitle": "Status do pedido",
+    "itemsTitle": "Itens",
+    "orderMore": "Fazer outro pedido",
+    "notFound": "Pedido não encontrado",
+    "notFoundDesc": "Verifique o código do pedido e tente novamente."
+  },
+  "orderStatus": {
+    "received": "Recebido",
+    "preparing": "Preparando",
+    "ready": "Pronto",
+    "on_the_way": "A caminho",
+    "delivered": "Entregue"
+  },
+  "orderStatusDesc": {
+    "received": "Recebemos seu pedido e já vamos começar.",
+    "preparing": "A cozinha está preparando seu pedido.",
+    "ready": "Seu pedido está pronto.",
+    "on_the_way": "Saiu para entrega.",
+    "delivered": "Pedido entregue. Bom apetite!"
+  },
+  "about": {
+    "title": "Tradição italiana, sabor de família",
+    "p1": "A Cantina Bella nasceu há mais de 20 anos com uma missão simples: servir comida feita com carinho, como na casa da nonna.",
+    "p2": "Hoje, levamos esse mesmo cuidado para o delivery, com ingredientes frescos selecionados todos os dias e preparo na hora.",
+    "valuesTitle": "Nossos valores",
+    "stats": {
+      "orders": "Pedidos entregues",
+      "rating": "Avaliação média",
+      "avgTime": "Tempo médio",
+      "dishes": "Pratos no cardápio"
+    },
+    "values": {
+      "fresh": {
+        "title": "Ingredientes frescos",
+        "desc": "Selecionados diariamente de fornecedores locais."
+      },
+      "craft": {
+        "title": "Feito na hora",
+        "desc": "Cada prato é preparado sob pedido, nunca antes."
+      },
+      "fast": {
+        "title": "Entrega ágil",
+        "desc": "Logística própria para chegar quentinho a você."
+      },
+      "care": {
+        "title": "Atendimento humano",
+        "desc": "Pessoas reais cuidando do seu pedido."
+      }
+    }
+  },
+  "contact": {
+    "title": "Fale com a gente",
+    "subtitle": "Dúvidas, sugestões ou reservas? Respondemos rapidinho.",
+    "form": {
+      "name": "Nome",
+      "email": "E-mail",
+      "subject": "Assunto",
+      "message": "Mensagem",
+      "send": "Enviar mensagem",
+      "sending": "Enviando..."
+    },
+    "errors": {
+      "name": "Informe seu nome",
+      "email": "E-mail inválido",
+      "message": "Mensagem muito curta"
+    },
+    "info": {
+      "address": "Endereço",
+      "addressValue": "Av. Paulista, 1000 — São Paulo, SP",
+      "phone": "Telefone",
+      "phoneValue": "(11) 4002-8922",
+      "email": "E-mail",
+      "emailValue": "contato@cantinabella.com",
+      "hours": "Horário",
+      "hoursValue": "Todos os dias, 11h às 23h"
+    },
+    "success": "Mensagem enviada! Em breve entraremos em contato."
+  },
+  "auth": {
+    "loginTitle": "Bem-vindo de volta",
+    "loginSubtitle": "Acesse o painel da cozinha e administração.",
+    "email": "E-mail",
+    "password": "Senha",
+    "loginCta": "Entrar",
+    "loggingIn": "Entrando...",
+    "loginSuccess": "Login realizado com sucesso!",
+    "loginError": "Credenciais inválidas. Tente novamente.",
+    "demoTitle": "Conta demo",
+    "demoHint": "Qualquer e-mail/senha funciona."
+  },
+  "appNav": {
+    "main": "Principal",
+    "manage": "Gerenciar",
+    "dashboard": "Painel",
+    "orders": "Pedidos",
+    "menu": "Cardápio",
+    "settings": "Configurações",
+    "logout": "Sair",
+    "collapse": "Recolher",
+    "viewSite": "Ver site",
+    "searchPlaceholder": "Buscar pedidos, pratos...",
+    "notifications": "Notificações"
+  },
+  "notifications": {
+    "newOrder": "Novo pedido: {{name}}",
+    "orderReady": "Pedido pronto: {{name}}",
+    "lowStock": "Estoque baixo: {{name}}"
+  },
+  "dashboard": {
+    "title": "Painel",
+    "welcome": "Bem-vindo de volta, {{name}}",
+    "kpis": {
+      "revenue": "Faturamento do dia",
+      "orders": "Pedidos do dia",
+      "avgTicket": "Ticket médio",
+      "items": "Itens vendidos"
+    },
+    "salesTitle": "Vendas por período",
+    "revenueLegend": "Faturamento",
+    "ordersLegend": "Pedidos",
+    "topTitle": "Itens mais vendidos",
+    "soldLegend": "Vendidos",
+    "recentOrders": "Pedidos recentes",
+    "topRanking": "Ranking de pratos",
+    "unitsSold": "{{count}} unidades vendidas",
+    "kitchenOk": "{{count}} pedidos ativos na cozinha"
+  },
+  "kds": {
+    "title": "Pedidos (Cozinha)",
+    "subtitle": "Acompanhe e avance os pedidos por status.",
+    "allTypes": "Todos",
+    "advanceTo": "Avançar para {{status}}",
+    "advanced": "Pedido {{code}} avançado",
+    "emptyColumn": "Nenhum pedido aqui",
+    "columns": {
+      "code": "Pedido",
+      "customer": "Cliente",
+      "status": "Status",
+      "time": "Horário",
+      "total": "Total"
+    }
+  },
+  "manage": {
+    "title": "Gerenciar cardápio",
+    "subtitle": "Crie, edite e controle a disponibilidade dos pratos.",
+    "new": "Novo prato",
+    "newTitle": "Novo prato",
+    "editTitle": "Editar prato",
+    "create": "Criar prato",
+    "created": "Prato criado com sucesso",
+    "updated": "Prato atualizado",
+    "removed": "Prato removido",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "availableToggle": "Disponível para pedidos",
+    "namePlaceholder": "Ex.: Pizza Marguerita",
+    "columns": {
+      "name": "Prato",
+      "category": "Categoria",
+      "price": "Preço",
+      "status": "Status",
+      "actions": "Ações"
+    },
+    "errors": {
+      "name": "Informe o nome",
+      "price": "Informe um preço válido"
+    }
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Gerencie seu perfil, o restaurante e as notificações.",
+    "tabs": {
+      "profile": "Perfil",
+      "restaurant": "Restaurante",
+      "notifications": "Notificações"
+    },
+    "profile": {
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Cargo",
+      "changePhoto": "Alterar foto",
+      "save": "Salvar alterações",
+      "saved": "Perfil atualizado"
+    },
+    "restaurant": {
+      "name": "Nome do restaurante",
+      "phone": "Telefone",
+      "address": "Endereço",
+      "fee": "Taxa de entrega",
+      "minOrder": "Pedido mínimo",
+      "radius": "Raio de entrega (km)",
+      "saved": "Dados do restaurante salvos"
+    },
+    "notifications": {
+      "newOrders": "Novos pedidos",
+      "newOrdersDesc": "Alerta sonoro e visual a cada novo pedido.",
+      "ready": "Pedido pronto",
+      "readyDesc": "Aviso quando um pedido fica pronto na cozinha.",
+      "daily": "Resumo diário",
+      "dailyDesc": "Relatório de vendas enviado todo dia.",
+      "marketing": "Novidades e promoções",
+      "marketingDesc": "Receba dicas e campanhas da plataforma.",
+      "saved": "Preferências salvas"
+    }
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "desc": "A página que você procura não existe ou foi movida.",
+    "home": "Voltar ao início",
+    "dashboard": "Ir ao painel"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Utilizamos cookies para melhorar sua experiência e analisar o tráfego.",
+    "policy": "Política de Privacidade",
+    "accept": "Aceitar",
+    "decline": "Recusar"
+  }
+}

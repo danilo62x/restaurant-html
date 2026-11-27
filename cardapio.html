@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const filters = {
+      category: params.get('cat') || 'all',
+      query: '',
+      veg: false,
+      maxPrice: 120,
+    };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const items = RT.getItems();
+      const names = {};
+      items.forEach((i) => (names[i.slug] = UI.itemName(i.slug)));
+      const filtered = Query.filterMenu(items, filters, names);
+
+      const grid = filtered.length
+        ? '<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">' + filtered.map((i) => UI.menuItemCard(i)).join('') + '</div>'
+        : UI.emptyState({ icon: 'search', title: t('menu.noResults'), description: t('menu.noResultsDesc') });
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">' +
+        '<div class="mb-6"><h1 class="text-title-sm font-bold text-heading">' + t('menu.title') + '</h1><p class="mt-1 text-sm text-muted">' + t('menu.subtitle') + '</p></div>' +
+        '<div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">' +
+        '<div class="relative flex-1"><span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">' + icon('search', { size: 18 }) + '</span>' +
+        '<input type="search" id="menu-search" value="' + filters.query.replace(/"/g, '&quot;') + '" placeholder="' + t('menu.searchPlaceholder') + '" class="h-11 w-full rounded-full border border-themed bg-gray-50 pl-11 pr-4 text-sm text-body placeholder:text-muted outline-none focus:border-brand-300 focus-ring dark:bg-gray-900"/></div>' +
+        '<div class="flex items-center gap-3">' +
+        '<button type="button" id="veg-toggle" class="flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition ' + (filters.veg ? 'border-success-500 bg-success-50 text-success-700 dark:bg-success-500/15' : 'border-themed text-body') + '">' + icon('leaf', { size: 16 }) + ' ' + t('tags.veg') + '</button>' +
+        '<label class="flex items-center gap-2 text-sm text-muted"><span class="hidden sm:block">' + t('menu.maxPrice') + '</span>' +
+        '<input type="range" id="price-range" min="20" max="120" step="10" value="' + filters.maxPrice + '" class="w-28"/>' +
+        '<span class="w-16 text-right font-medium text-heading">' + Data.formatPriceShort(filters.maxPrice, UI.lang()) + '</span></label></div></div>' +
+        UI.categoryTabs(filters.category) +
+        '<div class="mt-6">' + grid + '</div></div>';
+    };
+
+    // Category tab clicks (delegated by layout.js)
+    window.onCategoryChange = function (cat) {
+      filters.category = cat;
+      const p = new URLSearchParams(location.search);
+      if (cat === 'all') p.delete('cat'); else p.set('cat', cat);
+      history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p.toString() : ''));
+      renderPage();
+    };
+
+    // Search + filters (delegated change/input)
+    window.onPageChange = function (e) {
+      if (e.target.id === 'veg-toggle') return;
+      if (e.target.id === 'price-range') {
+        filters.maxPrice = Number(e.target.value);
+        renderPage();
+      }
+    };
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'menu-search') {
+        filters.query = e.target.value;
+        renderPage();
+        const el = document.getElementById('menu-search');
+        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      }
+      if (e.target.id === 'price-range') {
+        filters.maxPrice = Number(e.target.value);
+        renderPage();
+      }
+    });
+    window.onPageClick = function (e) {
+      if (e.target.closest('#veg-toggle')) {
+        filters.veg = !filters.veg;
+        renderPage();
+      }
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

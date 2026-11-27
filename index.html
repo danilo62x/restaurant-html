@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const items = RT.getItems();
+      const popular = Query.popularItems(items, 6);
+
+      const hero =
+        '<section class="relative overflow-hidden"><div class="absolute inset-0 -z-10 bg-gradient-to-br from-brand-50 via-white to-brand-100 dark:from-gray-900 dark:via-gray-dark dark:to-gray-900"></div>' +
+        '<div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24"><div>' +
+        '<span class="inline-flex items-center gap-2 rounded-full bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-600 dark:text-brand-400">' + icon('bike', { size: 14 }) + ' ' + t('home.hero.badge') + '</span>' +
+        '<h1 class="mt-5 text-title-md font-bold leading-tight text-heading sm:text-title-lg">' + t('home.hero.title') + '</h1>' +
+        '<p class="mt-4 max-w-lg text-base text-muted">' + t('home.hero.subtitle') + '</p>' +
+        '<div class="mt-7 flex flex-wrap gap-3"><a href="cardapio.html" class="flex h-12 items-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-semibold text-white shadow-theme-md transition hover:bg-brand-600">' + icon('utensils', { size: 18 }) + ' ' + t('home.hero.ctaPrimary') + '</a>' +
+        '<a href="cardapio.html" class="flex h-12 items-center gap-2 rounded-xl border border-themed px-6 text-sm font-semibold text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('cart', { size: 18 }) + ' ' + t('home.hero.ctaSecondary') + '</a></div>' +
+        '<div class="mt-8 flex flex-wrap gap-6 text-sm text-muted"><span class="flex items-center gap-2">' + icon('clock', { size: 16, className: 'text-brand-500' }) + ' ' + t('home.hero.fastDelivery') + '</span>' +
+        '<span class="flex items-center gap-2">' + icon('star', { size: 16, className: 'text-warning-500' }) + ' ' + t('home.hero.rated') + '</span></div></div>' +
+        '<div class="relative"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=720&h=560&fit=crop&q=70&auto=format" alt="' + t('brand') + '" class="aspect-[5/4] w-full rounded-3xl object-cover shadow-theme-xl"/>' +
+        '<div class="surface-card absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border p-4 shadow-theme-lg sm:flex"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-success-50 text-success-600 dark:bg-success-500/15">' + icon('check-circle', { size: 22 }) + '</span><div><p class="text-sm font-bold text-heading">+12k</p><p class="text-xs text-muted">' + t('home.hero.ordersDelivered') + '</p></div></div></div></div></section>';
+
+      const cats = Data.CATEGORIES.map((c) =>
+        '<a href="cardapio.html?cat=' + c.id + '" class="surface-card group flex flex-col items-center gap-3 rounded-2xl border p-5 text-center transition hover:shadow-theme-md"><span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500 transition group-hover:bg-brand-500 group-hover:text-white dark:bg-brand-500/15">' + icon(c.icon, { size: 26 }) + '</span><span class="text-sm font-medium text-heading">' + t('categories.' + c.id) + '</span></a>'
+      ).join('');
+      const categories =
+        '<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"><div class="mb-8 text-center"><h2 class="text-title-sm font-bold text-heading">' + t('home.categories.title') + '</h2><p class="mt-2 text-sm text-muted">' + t('home.categories.subtitle') + '</p></div>' +
+        '<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">' + cats + '</div></section>';
+
+      const popularCards = popular.map((i) => UI.menuItemCard(i)).join('');
+      const popularSection =
+        '<section class="border-y border-themed surface-card"><div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"><div class="mb-8 flex items-end justify-between"><div><h2 class="text-title-sm font-bold text-heading">' + t('home.popular.title') + '</h2><p class="mt-2 text-sm text-muted">' + t('home.popular.subtitle') + '</p></div><a href="cardapio.html" class="hidden text-sm font-medium text-brand-600 hover:text-brand-700 sm:block">' + t('common.viewAll') + '</a></div>' +
+        '<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">' + popularCards + '</div></div></section>';
+
+      const blocks = [
+        { icon: 'clock', title: 'home.info.hoursTitle', lines: ['home.info.hoursWeek', 'home.info.hoursWeekend'] },
+        { icon: 'map-pin', title: 'home.info.addressTitle', lines: ['home.info.address', 'home.info.addressCity'] },
+        { icon: 'phone', title: 'home.info.contactTitle', lines: ['home.info.phone', 'home.info.email'] },
+      ].map((b) =>
+        '<div class="surface-card flex gap-4 rounded-2xl border p-6"><span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(b.icon, { size: 24 }) + '</span><div><h3 class="text-sm font-semibold text-heading">' + t(b.title) + '</h3>' + b.lines.map((l) => '<p class="mt-1 text-sm text-muted">' + t(l) + '</p>').join('') + '</div></div>'
+      ).join('');
+      const info = '<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"><div class="grid gap-6 lg:grid-cols-3">' + blocks + '</div></section>';
+
+      const stars = icon('star', { size: 16, className: 'fill-current' }).repeat(5);
+      const testimonials = ['t1', 't2', 't3'].map((id) =>
+        '<figure class="rounded-2xl border border-themed p-6"><div class="flex gap-0.5 text-warning-500">' + stars + '</div><blockquote class="mt-3 text-sm text-body">“' + t('home.testimonials.' + id + '.text') + '”</blockquote><figcaption class="mt-4 text-sm font-semibold text-heading">' + t('home.testimonials.' + id + '.name') + '</figcaption></figure>'
+      ).join('');
+      const testSection = '<section class="border-t border-themed surface-card"><div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"><div class="mb-8 text-center"><h2 class="text-title-sm font-bold text-heading">' + t('home.testimonials.title') + '</h2></div><div class="grid gap-5 lg:grid-cols-3">' + testimonials + '</div></div></section>';
+
+      const cta = '<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"><div class="relative overflow-hidden rounded-3xl bg-brand-500 px-8 py-14 text-center text-white"><h2 class="text-title-sm font-bold">' + t('home.cta.title') + '</h2><p class="mx-auto mt-3 max-w-xl text-sm text-white/80">' + t('home.cta.subtitle') + '</p><a href="cardapio.html" class="mt-7 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-7 text-sm font-semibold text-brand-600 transition hover:bg-brand-50">' + icon('utensils', { size: 18 }) + ' ' + t('home.cta.button') + '</a></div></section>';
+
+      document.getElementById('tx-main').innerHTML = hero + categories + popularSection + info + testSection + cta;
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

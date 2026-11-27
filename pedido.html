@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Restaurante — Cardápio &amp; Delivery</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/rt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/cartLabels.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const code = new URLSearchParams(location.search).get('code');
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const order = RT.getOrder(code);
+
+      if (!order) {
+        document.getElementById('page').innerHTML =
+          '<div class="mx-auto max-w-3xl px-4 py-20">' + UI.emptyState({ icon: 'search', title: t('track.notFound'), description: t('track.notFoundDesc'), action: '<a href="cardapio.html" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('nav.menu') + '</a>' }) + '</div>';
+        return;
+      }
+
+      const lines = order.lines.map((line) => {
+        const config = CartLabels.describeLine(line);
+        return '<li class="flex justify-between gap-3 text-sm"><div><span class="font-medium text-heading">' + line.qty + '× ' + UI.itemName(line.nameKey) + '</span>' +
+          (config ? '<span class="block text-xs text-muted">' + config + '</span>' : '') +
+          (line.note ? '<span class="block text-xs italic text-muted">“' + line.note + '”</span>' : '') +
+          '</div><span class="font-medium text-heading">' + UI.fmt(line.unitPrice * line.qty) + '</span></li>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8"><div class="surface-card rounded-2xl border p-6 sm:p-8">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 border-b border-themed pb-5"><div><p class="text-sm text-muted">' + t('track.orderCode') + '</p><h1 class="text-title-sm font-bold text-heading">' + order.code + '</h1></div>' +
+        '<div class="text-right"><p class="flex items-center gap-1.5 text-sm font-medium text-brand-600">' + icon('clock', { size: 16 }) + ' ' + t('track.eta', { min: order.etaMinutes }) + '</p><p class="mt-0.5 text-xs text-muted">' + UI.fmtTime(order.createdAt) + '</p></div></div>' +
+        '<div class="grid gap-8 pt-6 lg:grid-cols-2">' +
+        '<div><h2 class="mb-5 text-base font-semibold text-heading">' + t('track.statusTitle') + '</h2>' + UI.orderStatusTimeline(order.status, order.type) + '</div>' +
+        '<div><h2 class="mb-4 text-base font-semibold text-heading">' + t('track.itemsTitle') + '</h2><ul class="space-y-3">' + lines + '</ul>' +
+        '<dl class="mt-5 space-y-2 border-t border-themed pt-4 text-sm"><div class="flex justify-between"><dt class="text-muted">' + t('cart.subtotal') + '</dt><dd class="text-heading">' + UI.fmt(order.subtotal) + '</dd></div>' +
+        (order.discount > 0 ? '<div class="flex justify-between text-success-600"><dt>' + t('cart.discount') + '</dt><dd>- ' + UI.fmt(order.discount) + '</dd></div>' : '') +
+        '<div class="flex justify-between"><dt class="text-muted">' + t('cart.deliveryFee') + '</dt><dd class="text-heading">' + (order.deliveryFee === 0 ? t('cart.free') : UI.fmt(order.deliveryFee)) + '</dd></div>' +
+        '<div class="flex justify-between border-t border-themed pt-2 text-base"><dt class="font-semibold text-heading">' + t('cart.total') + '</dt><dd class="font-bold text-heading">' + UI.fmt(order.total) + '</dd></div></dl>' +
+        '<div class="mt-5 space-y-1.5 rounded-xl bg-gray-50 p-4 text-sm dark:bg-gray-900/40"><p class="flex items-center gap-2 text-muted">' + icon(order.type === 'delivery' ? 'bike' : 'shopping-bag', { size: 15 }) + ' ' + t('orderType.' + order.type) + '</p>' +
+        (order.address ? '<p class="flex items-center gap-2 text-muted">' + icon('map-pin', { size: 15 }) + ' ' + order.address + '</p>' : '') +
+        '<p class="flex items-center gap-2 text-muted">' + icon('credit-card', { size: 15 }) + ' ' + t('payment.' + order.paymentMethod) + '</p></div></div></div></div>' +
+        '<div class="mt-6 text-center"><a href="cardapio.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">' + t('track.orderMore') + '</a></div></div>';
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
